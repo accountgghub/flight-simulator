@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>SKYWARD // 3D Flight Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Title Overlay -->
+  <div id="title-screen" class="overlay">
+    <div class="title-card">
+      <h1>SKYWARD</h1>
+      <p class="subtitle">3D FLIGHT SIMULATOR</p>
+      <button id="start-btn" class="primary-btn">TAKE OFF</button>
+      <div class="quick-controls">
+        <span><kbd>W</kbd>/<kbd>S</kbd> Pitch</span>
+        <span><kbd>A</kbd>/<kbd>D</kbd> Roll</span>
+        <span><kbd>Q</kbd>/<kbd>E</kbd> Yaw</span>
+        <span><kbd>↑</kbd>/<kbd>↓</kbd> Throttle</span>
+        <span><kbd>Shift</kbd> Boost</span>
+        <span><kbd>C</kbd> Camera</span>
+        <span><kbd>R</kbd> Reset</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crash / Game Over Overlay -->
+  <div id="crash-screen" class="overlay hidden">
+    <div class="title-card crash-card">
+      <h2>AIRCRAFT LOST</h2>
+      <p id="crash-reason">Terrain impact detected</p>
+      <p class="final-score">Rings Collected: <strong id="final-rings">0</strong></p>
+      <button id="restart-btn" class="primary-btn">RESPAWN ON RUNWAY</button>
+    </div>
+  </div>
+
+  <!-- In-Flight HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Bar -->
+    <div class="hud-top">
+      <div class="hud-chip">
+        <span class="label">HDG</span>
+        <span id="hdg-val">000°</span>
+      </div>
+      <div class="hud-chip rings-chip">
+        <span class="label">RINGS</span>
+        <span id="rings-val">0</span>
+      </div>
+      <div class="hud-chip">
+        <span class="label">CAM</span>
+        <span id="cam-val">CHASE</span>
+      </div>
+      <div class="hud-actions">
+        <button id="mute-btn" class="icon-btn" title="Toggle Audio">🔊</button>
+        <button id="cam-btn" class="icon-btn" title="Switch Camera (C)">🎥</button>
+        <button id="reset-btn" class="icon-btn" title="Reset (R)">↺</button>
+      </div>
+    </div>
+
+    <!-- Center Artificial Horizon & Reticle -->
+    <div id="horizon-container">
+      <div id="horizon-ring">
+        <div id="horizon-pitch">
+          <div class="horizon-line"></div>
+          <div class="pitch-tick" style="top: -28px;">+10</div>
+          <div class="pitch-tick" style="top: 28px;">-10</div>
+        </div>
+      </div>
+      <div id="reticle">
+        <div class="reticle-wing left"></div>
+        <div class="reticle-dot"></div>
+        <div class="reticle-wing right"></div>
+      </div>
+      <div id="waypoint-arrow">▲</div>
+      <div id="stall-warning" class="hidden">STALL WARNING</div>
+      <div id="boost-indicator" class="hidden">AFTERBURNER</div>
+    </div>
+
+    <!-- Left Telemetry: Speed & Throttle -->
+    <div class="hud-side hud-left">
+      <div class="telemetry-box">
+        <span class="label">IAS</span>
+        <span id="spd-val" class="big-val">0</span>
+        <span class="unit">KTS</span>
+      </div>
+      <div class="throttle-wrap">
+        <span class="label">THR</span>
+        <div class="throttle-track">
+          <div id="throttle-bar"></div>
+        </div>
+        <span id="thr-val" class="unit">0%</span>
+      </div>
+    </div>
+
+    <!-- Right Telemetry: Altitude & Vertical Speed -->
+    <div class="hud-side hud-right">
+      <div class="telemetry-box">
+        <span class="label">ALT</span>
+        <span id="alt-val" class="big-val">0</span>
+        <span class="unit">FT</span>
+      </div>
+      <div class="telemetry-box small">
+        <span class="label">DIST</span>
+        <span id="dist-val">0</span>
+        <span class="unit">M</span>
+      </div>
+    </div>
+
+    <!-- Collapsible Controls Legend -->
+    <div id="controls-panel">
+      <button id="controls-toggle">Controls ▾</button>
+      <div id="controls-body" class="hidden">
+        <div><kbd>W</kbd>/<kbd>S</kbd> Pitch Down/Up</div>
+        <div><kbd>A</kbd>/<kbd>D</kbd> Roll Left/Right</div>
+        <div><kbd>Q</kbd>/<kbd>E</kbd> Yaw Left/Right</div>
+        <div><kbd>↑</kbd>/<kbd>↓</kbd> Throttle +/−</div>
+        <div><kbd>Shift</kbd> Afterburner Boost</div>
+        <div><kbd>C</kbd> Camera (Chase/Cockpit/Orbit)</div>
+        <div><kbd>R</kbd> Reset to Runway</div>
+      </div>
+    </div>
+
+    <!-- Touch Controls (Mobile/Tablet) -->
+    <div id="touch-controls">
+      <div class="touch-cluster">
+        <button class="touch-btn" data-key="KeyW">▼</button>
+        <div class="touch-row">
+          <button class="touch-btn" data-key="KeyA">◄</button>
+          <button class="touch-btn" data-key="KeyD">►</button>
+        </div>
+        <button class="touch-btn" data-key="KeyS">▲</button>
+      </div>
+      <div class="touch-cluster right">
+        <button class="touch-btn" data-key="ArrowUp">THR+</button>
+        <button class="touch-btn boost" data-key="ShiftLeft">BST</button>
+        <button class="touch-btn" data-key="ArrowDown">THR−</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
